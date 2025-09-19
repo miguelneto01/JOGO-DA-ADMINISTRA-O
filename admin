@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Grande Desafio da Gestão - RPG Administrativo</title>
+    <style>
+        /* Estilo 8-bit */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Press Start 2P', cursive;
+            image-rendering: pixelated;
+        }
+        
+        body {
+            background: #0d1b2a;
+            color: #e0e1dd;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #1b263b 5%, transparent 10%),
+                radial-gradient(circle at 75% 75%, #1b263b 5%, transparent 10%);
+            background-size: 50px 50px;
+        }
+        
+        /* Container do jogo */
+        .game-container {
+            background: #1b263b;
+            border: 8px solid #415a77;
+            border-radius: 0;
+            box-shadow: 0 0 0 8px #0d1b2a, 0 0 0 16px #778da9;
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        /* Pixel art corners */
+        .game-container::before, .game-container::after {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #e0e1dd;
+        }
+        
+        .game-container::before {
+            top: -8px;
+            left: -8px;
+            box-shadow: 
+                0 0 0 2px #0d1b2a,
+                16px 16px 0 #e0e1dd;
+        }
+        
+        .game-container::after {
+            bottom: -8px;
+            right: -8px;
+            box-shadow: 
+                0 0 0 2px #0d1b2a,
+                -16px -16px 0 #e0e1dd;
+        }
+        
+        /* Títulos e textos */
+        .game-title {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .game-title .star {
+            color: #ff9e00;
+            font-size: 2rem;
+            text-shadow: 3px 3px 0 #7b4c00;
+        }
+        
+        .game-title h1 {
+            color: #ff9e00;
+            font-size: 1.5rem;
+            text-shadow: 3px 3px 0 #7b4c00;
+            margin: 0;
+        }
+        
+        h2 {
+            color: #e0e1dd;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 #415a77;
+        }
+        
+        p {
+            font-size: 0.7rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        /* Seção de status */
+        .status-section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        
+        .timer-display {
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #ff9e00;
+        }
+        
+        .progress-display {
+            font-weight: bold;
+            color: #e0e1dd;
+            font-size: 0.7rem;
+        }
+        
+        .bar-container {
+            background-color: #415a77;
+            height: 20px;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 4px #0d1b2a;
+            border: 2px solid #e0e1dd;
+        }
+        
+        .bar {
+            height: 100%;
+            border-radius: 0;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .timer-bar {
+            background-color: #ff5151;
+        }
+        
+        .money-bar {
+            background-color: #52b788;
+        }
+        
+        .reputation-bar {
+            background-color: #4361ee;
+        }
+        
+        /* Botões */
+        .btn {
+            background: #ff9e00;
+            color: #1b263b;
+            border: none;
+            padding: 12px 20px;
+            font-size: 0.8rem;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            margin: 10px;
+            box-shadow: 0 6px 0 #7b4c00, 0 8px 0 #0d1b2a;
+            position: relative;
+            top: 0;
+        }
+        
+        .btn:hover {
+            background: #ffaa2b;
+        }
+        
+        .btn:active {
+            box-shadow: 0 2px 0 #7b4c00, 0 4px 0 #0d1b2a;
+            top: 4px;
+        }
+        
+        .btn-start {
+            background: #52b788;
+            color: #1b263b;
+            box-shadow: 0 6px 0 #2d6a4f, 0 8px 0 #0d1b2a;
+        }
+        
+        .btn-start:hover {
+            background: #74c69d;
+        }
+        
+        .btn-exit {
+            background: #ff5151;
+            color: #1b263b;
+            box-shadow: 0 6px 0 #cc0000, 0 8px 0 #0d1b2a;
+        }
+        
+        .btn-exit:hover {
+            background: #ff7373;
+        }
+        
+        .btn-help {
+            background: #4361ee;
+            color: #e0e1dd;
+            box-shadow: 0 6px 0 #2842c7, 0 8px 0 #0d1b2a;
+            padding: 8px 12px;
+            font-size: 0.7rem;
+        }
+        
+        .btn-help:hover {
+            background: #5e75ee;
+        }
+        
+        .btn-continue {
+            background: #52b788;
+            color: #1b263b;
+        }
+        
+        /* Opções */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .option-btn {
+            background: #415a77;
+            color: #e0e1dd;
+            border: none;
+            padding: 12px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-align: left;
+            font-size: 0.7rem;
+            box-shadow: 0 4px 0 #1b263b, 0 6px 0 #0d1b2a;
+            position: relative;
+            top: 0;
+        }
+        
+        .option-btn:hover {
+            background: #4c6690;
+        }
+        
+        .option-btn:active {
+            box-shadow: 0 1px 0 #1b263b, 0 3px 0 #0d1b2a;
+            top: 3px;
+        }
+        
+        /* Seções */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pixelate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .status-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-title h1 {
+                font-size: 1.2rem;
+            }
+            
+            .game-container {
+                padding: 20px;
+            }
+        }
+        
+        /* Efeitos de destaque */
+        .positive {
+            color: #52b788;
+            font-weight: bold;
+        }
+        
+        .negative {
+            color: #ff5151;
+            font-weight: bold;
+        }
+        
+        .highlight {
+            background-color: rgba(255, 158, 0, 0.2);
+            padding: 12px;
+            border: 2px solid #ff9e00;
+            margin: 15px 0;
+            font-size: 0.7rem;
+        }
+        
+        .mission-title {
+            color: #ff9e00;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 #7b4c00;
+        }
+        
+        .status-bars {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .status-item {
+            text-align: center;
+        }
+        
+        .status-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.7rem;
+        }
+        
+        .status-value {
+            font-size: 0.7rem;
+            margin-top: 5px;
+        }
+        
+        .help-bubble {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4361ee;
+            border: 2px solid #e0e1dd;
+            border-radius: 0;
+            padding: 10px;
+            box-shadow: 0 0 0 4px #0d1b2a;
+            max-width: 250px;
+            z-index: 100;
+            font-size: 0.7rem;
+            animation: pixelate 0.5s infinite;
+        }
+        
+        .help-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #4361ee transparent;
+        }
+        
+        .rpg-intro {
+            border: 4px solid #ff9e00;
+            padding: 15px;
+            margin: 20px 0;
+            background: rgba(27, 38, 59, 0.8);
+            box-shadow: 0 0 0 4px #0d1b2a;
+        }
+        
+        .pixel-art {
+            image-rendering: pixelated;
+            margin: 20px auto;
+            display: block;
+            max-width: 100%;
+        }
+        
+        .pixel-divider {
+            height: 4px;
+            background: #ff9e00;
+            margin: 20px 0;
+            box-shadow: 0 0 0 2px #0d1b2a;
+        }
+        
+        .creator-credit {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.6rem;
+            color: #778da9;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-title">
+            <span class="star">★</span>
+            <h1>RPG DA ADMINISTRAÇÃO</h1>
+            <span class="star">★</span>
+        </div>
+        
+        <div class="creator-credit">Criado por: Miguel Neto</div>
+        
+        <!-- Tela de Introdução ao RPG -->
+        <div id="intro-section" class="section active">
+            <div class="rpg-intro">
+                <h2>O QUE É UM RPG?</h2>
+                <p>RPG (Role-Playing Game) é um jogo onde você assume o papel de um personagem e toma decisões que afetam o rumo da história.</p>
+                
+                <div class="pixel-divider"></div>
+                
+                <h2>COMO JOGAR?</h2>
+                <p>Neste jogo, você é um administrador enfrentando desafios reais do mundo dos negócios. Cada decisão afeta seu DINHEIRO e REPUTAÇÃO.</p>
+                <p>⚠️ Se qualquer um chegar a ZERO, é GAME OVER!</p>
+                <p>⏰ Você tem 10 minutos para completar todas as fases!</p>
+                
+                <div class="pixel-divider"></div>
+                
+                <h2>CONTROLES</h2>
+                <p>💸 DINHEIRO: Sua saúde financeira</p>
+                <p>✨ REPUTAÇÃO: Sua imagem no mercado (começa em 0)</p>
+                <p>❓ AJUDA: Use quando precisar de uma dica</p>
+            </div>
+            
+            <div class="options-container">
+                <button id="start-button" class="btn btn-start">🎮 JOGAR</button>
+                <button id="exit-button" class="btn btn-exit">🚪 SAIR</button>
+            </div>
+        </div>
+        
+        <!-- Status e Timer -->
+        <div id="status-section" class="section">
+            <div class="status-section">
+                <div class="timer-display" id="timer-display">⏰ TEMPO: 10:00</div>
+                <div class="bar-container">
+                    <div id="timer-bar" class="bar timer-bar" style="width: 100%;"></div>
+                </div>
+            </div>
+            <p id="progress-display" class="progress-display">MISSÃO 1: 0/3 PERGUNTAS</p>
+            
+            <div class="status-bars">
+                <div class="status-item">
+                    <div class="status-label">💸 DINHEIRO</div>
+                    <div class="bar-container">
+                        <div id="money-bar" class="bar money-bar" style="width: 0%;"></div>
+                    </div>
+                    <div id="money-value" class="status-value">0%</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">✨ REPUTAÇÃO</div>
+                    <div class="bar-container">
+                        <div id="reputation-bar" class="bar reputation-bar" style="width: 0%;"></div>
+                    </div>
+                    <div id="reputation-value" class="status-value">0%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área de Missão e Perguntas -->
+        <div id="mission-section" class="section">
+            <h2 id="mission-title" class="mission-title"></h2>
+            <p id="mission-intro"></p>
+            <p id="question-text" class="highlight"></p>
+            
+            <div id="options-container" class="options-container">
+                <!-- Opções serão inseridas via JavaScript -->
+            </div>
+            
+            <button id="help-button" class="btn btn-help">❓ AJUDA</button>
+        </div>
+        
+        <!-- Área de Resultados -->
+        <div id="result-section" class="section">
+            <h2>RESULTADO</h2>
+            <p id="result-text"></p>
+            <button id="continue-button" class="btn btn-continue">➡️ CONTINUAR</button>
+        </div>
+        
+        <!-- Tela Final -->
+        <div id="final-section" class="section">
+            <h2 id="final-title"></h2>
+            <p id="final-text"></p>
+            <div class="status-bars">
+                <div class="status-item">
+                    <div class="status-label">💸 DINHEIRO FINAL</div>
+                    <div class="bar-container">
+                        <div id="final-money-bar" class="bar money-bar" style="width: 0%;"></div>
+                    </div>
+                    <div id="final-money-value" class="status-value">0%</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">✨ REPUTAÇÃO FINAL</div>
+                    <div class="bar-container">
+                        <div id="final-reputation-bar" class="bar reputation-bar" style="width: 0%;"></div>
+                    </div>
+                    <div id="final-reputation-value" class="status-value">0%</div>
+                </div>
+            </div>
+            <button id="restart-button" class="btn">🔄 JOGAR NOVAMENTE</button>
+        </div>
+    </div>
+
+    <!-- Balão de ajuda (inicialmente oculto) -->
+    <div id="help-bubble" class="help-bubble" style="display: none;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos do DOM
+            const introSection = document.getElementById('intro-section');
+            const statusSection = document.getElementById('status-section');
+            const missionSection = document.getElementById('mission-section');
+            const resultSection = document.getElementById('result-section');
+            const finalSection = document.getElementById('final-section');
+            const helpBubble = document.getElementById('help-bubble');
+            
+            const startButton = document.getElementById('start-button');
+            const exitButton = document.getElementById('exit-button');
+            const continueButton = document.getElementById('continue-button');
+            const restartButton = document.getElementById('restart-button');
+            const helpButton = document.getElementById('help-button');
+            
+            const timerDisplay = document.getElementById('timer-display');
+            const timerBar = document.getElementById('timer-bar');
+            const progressDisplay = document.getElementById('progress-display');
+            
+            const missionTitle = document.getElementById('mission-title');
+            const missionIntro = document.getElementById('mission-intro');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            
+            const moneyBar = document.getElementById('money-bar');
+            const reputationBar = document.getElementById('reputation-bar');
+            const moneyValue = document.getElementById('money-value');
+            const reputationValue = document.getElementById('reputation-value');
+            
+            const resultText = document.getElementById('result-text');
+            
+            const finalTitle = document.getElementById('final-title');
+            const finalText = document.getElementById('final-text');
+            const finalMoneyBar = document.getElementById('final-money-bar');
+            const finalReputationBar = document.getElementById('final-reputation-bar');
+            const finalMoneyValue = document.getElementById('final-money-value');
+            const finalReputationValue = document.getElementById('final-reputation-value');
+            
+            // Estado do jogo
+            let gameState = {
+                currentMission: 0,
+                currentQuestion: 0,
+                money: 0,
+                reputation: 0,
+                timer: null,
+                timePerGame: 600, // 10 minutos em segundos
+                timeLeft: 600,
+                helpUsed: false
+            };
+            
+            // Banco de dados de perguntas (30 perguntas no total)
+            const allQuestions = [
+                // Grupo 1: Primeiros Desafios (10 perguntas)
+                {
+                    question: "Para iniciar, você precisa de capital. Qual o seu primeiro movimento estratégico para atrair investidores?",
+                    options: [
+                        {
+                            text: "Focar em um nicho de mercado inexplorado e desenvolver um protótipo com recursos mínimos.",
+                            effects: {money: 20, reputation: 15},
+                            result: "Boa estratégia! Investidores adoram startups com foco e baixo custo inicial."
+                        },
+                        {
+                            text: "Prometer altos retornos financeiros em um prazo curto para seduzir investidores.",
+                            effects: {money: 10, reputation: -5},
+                            result: "Promessas arriscadas podem atrair capital, mas prejudicam sua credibilidade."
+                        },
+                        {
+                            text: "Investir em uma campanha de marketing maciça antes de ter qualquer produto.",
+                            effects: {money: -15, reputation: 5},
+                            result: "Gastar antes de ter receita é perigoso. Você queimou capital rapidamente."
+                        }
+                    ],
+                    help: "💡 DICA: Investidores valorizam mais estratégias realistas e sustentáveis do que promessas exageradas."
+                },
+                {
+                    question: "Você precisa montar sua equipe. Um talento excelente é famoso por ser difícil de trabalhar em equipe. O que você faz?",
+                    options: [
+                        {
+                            text: "Contrata o talento, confiando que sua habilidade será um diferencial.",
+                            effects: {money: 10, reputation: 15},
+                            result: "Boa decisão! Talentos excepcionais valem o esforço extra de gerenciamento."
+                        },
+                        {
+                            text: "Descarta a contratação, priorizando a coesão da equipe.",
+                            effects: {money: 5, reputation: 20},
+                            result: "Às vezes, harmonia na equipe vale mais do que talento individual. Bom julgamento!"
+                        },
+                        {
+                            text: "Contrata o talento e o isola do resto da equipe.",
+                            effects: {money: 15, reputation: 5},
+                            result: "Isolar talentos pode gerar resultados de curto prazo, mas cria problemas de cultura."
+                        }
+                    ],
+                    help: "💡 DICA: Equipes coesas geralmente produzem melhores resultados a longo prazo do que indivíduos talentosos mas problemáticos."
+                },
+                {
+                    question: "Um pequeno erro de produção foi descoberto. O produto ainda é funcional, mas não está perfeito. Você deve lançar a tempo ou adiar para corrigir?",
+                    options: [
+                        {
+                            text: "Adia o lançamento para corrigir o problema.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Qualidade acima de tudo! Seus clientes agradecerão pela atenção aos detalhes."
+                        },
+                        {
+                            text: "Lança o produto, prometendo uma atualização futura.",
+                            effects: {money: 10, reputation: -10},
+                            result: "Entregar rápido tem valor, mas clientes podem se frustrar com produtos imperfeitos."
+                        },
+                        {
+                            text: "Lança uma versão beta limitada para testar.",
+                            effects: {money: 5, reputation: 10},
+                            result: "Excelente! Beta testing permite corrigir problemas com feedback real dos usuários."
+                        }
+                    ],
+                    help: "💡 DICA: Lançamentos em beta permitem testar o produto com usuários reais enquanto mantém expectativas adequadas."
+                },
+                {
+                    question: "Seu primeiro cliente reclama de um problema no produto. Como você responde?",
+                    options: [
+                        {
+                            text: "Oferece um desconto imediato e corrige o problema rapidamente.",
+                            effects: {money: -5, reputation: 20},
+                            result: "Ótima resposta! Clientessatisfeitos tornam-se defensores da sua marca."
+                        },
+                        {
+                            text: "Explica que é um problema conhecido e que será corrigido na próxima versão.",
+                            effects: {money: 0, reputation: -10},
+                            result: "Clientes esperam soluções imediatas, não promessas futuras."
+                        },
+                        {
+                            text: "Ignora a reclamação, focando em atrair novos clientes.",
+                            effects: {money: 5, reputation: -20},
+                            result: "Ignorar clientes insatisfeitos é um erro grave que prejudica sua reputação."
+                        }
+                    ],
+                    help: "💡 DICA: Resolver problemas rapidamente transforma clientes insatisfeitos em promotores da sua marca."
+                },
+                {
+                    question: "Um concorrente oferece um produto similar ao seu com preço 30% menor. Qual sua estratégia?",
+                    options: [
+                        {
+                            text: "Reduz seus preços para competir diretamente.",
+                            effects: {money: -15, reputation: 5},
+                            result: "Guerra de preços pode ser perigosa e reduzir drasticamente suas margens."
+                        },
+                        {
+                            text: "Mantém o preço, mas destaca a qualidade superior do seu produto.",
+                            effects: {money: 5, reputation: 15},
+                            result: "Boa estratégia! Muitos clientes valorizam qualidade acima do preço."
+                        },
+                        {
+                            text: "Cria uma versão simplificada do produto com preço reduzido.",
+                            effects: {money: 10, reputation: 10},
+                            result: "Excelente! Você atende a diferentes segmentos sem desvalorizar seu produto principal."
+                        }
+                    ],
+                    help: "💡 DICA: Competir apenas por preço é arriscado. Diferenciação por qualidade ou features é mais sustentável."
+                },
+                {
+                    question: "Seu fornecedor principal aumenta os preços em 20%. Como você reage?",
+                    options: [
+                        {
+                            text: "Aceita o aumento e repassa o custo para os clientes.",
+                            effects: {money: 5, reputation: -10},
+                            result: "Repassar custos pode ser necessário, mas deve ser feito com cuidado para não afastar clientes."
+                        },
+                        {
+                            text: "Busca um novo fornecedor, mesmo que isso cause atrasos temporários.",
+                            effects: {money: -5, reputation: 5},
+                            result: "Mudar de fornecedor tem custos iniciais, mas pode trazer economia a longo prazo."
+                        },
+                        {
+                            text: "Negocia um contrato de longo prazo em troca de preços melhores.",
+                            effects: {money: 10, reputation: 10},
+                            result: "Boa negociação! Contratos de longo prazo podem garantir preços estáveis e vantajosos."
+                        }
+                    ],
+                    help: "💡 DICA: Relações com fornecedores devem ser partnerships, não apenas transações. Negocie termos vantajosos para ambos."
+                },
+                {
+                    question: "Um funcionário comete um erro que causa prejuízo financeiro. Como você lida com a situação?",
+                    options: [
+                        {
+                            text: "Demite o funcionário para mostrar que erros têm consequências.",
+                            effects: {money: 0, reputation: -15},
+                            result: "Demissões por erros isolados criam cultura de medo e inibem a inovação."
+                        },
+                        {
+                            text: "Assume a responsabilidade pelo erro e usa como oportunidade de aprendizado.",
+                            effects: {money: -5, reputation: 20},
+                            result: "Liderança que assume responsabilidade inspira lealdade e confiança na equipe."
+                        },
+                        {
+                            text: "Ignora o erro para não constranger o funcionário.",
+                            effects: {money: -10, reputation: -5},
+                            result: "Ignorar erros impede o aprendizado organizacional e pode levar a repetições."
+                        }
+                    ],
+                    help: "💡 DICA: Erros são oportunidades de aprendizado. Culturas que punem erros impedem a inovação."
+                },
+                {
+                    question: "Você precisa escolher entre investir em marketing ou em pesquisa e desenvolvimento. O que prioriza?",
+                    options: [
+                        {
+                            text: "Investe em marketing para aumentar as vendas imediatamente.",
+                            effects: {money: 15, reputation: 5},
+                            result: "Marketing traz resultados rápidos, mas sem inovação, o produto pode ficar obsoleto."
+                        },
+                        {
+                            text: "Investe em P&D para inovar e melhorar o produto.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Inovação mantém sua empresa relevante a longo prazo, mesmo com custo inicial."
+                        },
+                        {
+                            text: "Divide o investimento entre ambas as áreas.",
+                            effects: {money: 5, reputation: 10},
+                            result: "Equilíbrio é fundamental! Crescimento atual e inovação futura são igualmente importantes."
+                        }
+                    ],
+                    help: "💡 DICA: O equilíbrio entre curto prazo (marketing) e longo prazo (P&D) é essencial para negócios sustentáveis."
+                },
+                {
+                    question: "Um investidor oferece capital em troca de controle majoritário da empresa. Você aceita?",
+                    options: [
+                        {
+                            text: "Aceita a oferta para ter recursos para crescer rapidamente.",
+                            effects: {money: 30, reputation: -10},
+                            result: "Capital acelerou seu crescimento, mas perder o controle pode limitar sua visão no futuro."
+                        },
+                        {
+                            text: "Recusa a oferta e busca alternativas de financiamento.",
+                            effects: {money: -5, reputation: 20},
+                            result: "Manter o controle preserva sua visão, mesmo com crescimento mais lento."
+                        },
+                        {
+                            text: "Negocia uma participação menor do investidor.",
+                            effects: {money: 15, reputation: 15},
+                            result: "Boa negociação! Você conseguiu capital sem abrir mão do controle total."
+                        }
+                    ],
+                    help: "💡 DICA: Manter o controle da empresa permite implementar sua visão a longo prazo, mesmo com crescimento mais lento."
+                },
+                {
+                    question: "Sua empresa recebe uma proposta de aquisição. O que você faz?",
+                    options: [
+                        {
+                            text: "Aceita a proposta imediatamente pelo valor oferecido.",
+                            effects: {money: 50, reputation: 0},
+                            result: "A aquisição trouxe ganho financeiro imediato, mas pode ter limitado seu potencial futuro."
+                        },
+                        {
+                            text: "Recusa a proposta para continuar crescendo independentemente.",
+                            effects: {money: 10, reputation: 20},
+                            result: "Manter a independência permite realizar sua visão completa, mas com mais desafios."
+                        },
+                        {
+                            text: "Contrata um consultor para avaliar a justiça da oferta.",
+                            effects: {money: -5, reputation: 10},
+                            result: "Avaliação profissional ajuda a tomar a decisão mais informada sobre o futuro da empresa."
+                        }
+                    ],
+                    help: "💡 DICA: Propostas de aquisição devem ser avaliadas cuidadosamente considerando não apenas o valor, mas também a compatibilidade estratégica."
+                },
+                
+                // Grupo 2: Crescimento e Expansão (10 perguntas)
+                {
+                    question: "Sua empresa está crescendo e precisa de mais espaço. Você:",
+                    options: [
+                        {
+                            text: "Aluga um espaço maior, mas flexível, para acomodar o crescimento.",
+                            effects: {money: -10, reputation: 5},
+                            result: "Flexibilidade é importante em fases de crescimento rápido. Boa escolha!"
+                        },
+                        {
+                            text: "Compra um espaço permanente para estabilidade a longo prazo.",
+                            effects: {money: -20, reputation: 10},
+                            result: "Investimento em ativo fixo dá estabilidade, mas reduz flexibilidade para mudanças."
+                        },
+                        {
+                            text: "Implementa trabalho remoto para reduzir necessidade de espaço físico.",
+                            effects: {money: 5, reputation: 15},
+                            result: "Trabalho remoto reduz custos fixos e atrai talentos que valorizam flexibilidade."
+                        }
+                    ],
+                    help: "💡 DICA: Em fases de crescimento rápido, flexibilidade é mais importante que compromissos de longo prazo."
+                },
+                {
+                    question: "Você precisa contratar um executivo sênior. Qual abordagem usa?",
+                    options: [
+                        {
+                            text: "Contrata um executivo experiente de uma grande empresa.",
+                            effects: {money: -15, reputation: 20},
+                            result: "Experiência de grandes empresas traz metodologias testadas, mas pode não se adaptar à cultura startup."
+                        },
+                        {
+                            text: "Promove um funcionário interno que conhece a cultura da empresa.",
+                            effects: {money: 5, reputation: 15},
+                            result: "Promoção interna motiva a equipe e preserva a cultura organizacional."
+                        },
+                        {
+                            text: "Contrata um consultor externo para evitar compromisso de longo prazo.",
+                            effects: {money: -10, reputation: 5},
+                            result: "Consultores trazem expertise sem compromisso de longo prazo, mas podem não se integrar completamente."
+                        }
+                    ],
+                    help: "💡 DICA: Promoções internas reforçam cultura e motivação, enquanto contratações externas trazem novas perspectivas."
+                },
+                {
+                    question: "Sua empresa tem oportunidade de expandir para outro país. Como procede?",
+                    options: [
+                        {
+                            text: "Estabelece uma parceria com uma empresa local para entender o mercado.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Parcerias locais reduzem riscos em expansão internacional e aceleram aprendizado."
+                        },
+                        {
+                            text: "Abre um escritório próprio no país para manter controle total.",
+                            effects: {money: -20, reputation: 10},
+                            result: "Controle total é caro e arriscado em mercados desconhecidos."
+                        },
+                        {
+                            text: "Adia a expansão até dominar melhor o mercado local.",
+                            effects: {money: 5, reputation: -5},
+                            result: "Foco no mercado local é seguro, mas pode fazer você perder oportunidades internacionais."
+                        }
+                    ],
+                    help: "💡 DICA: Expansão internacional é complexa - parcerias com players locais reduzem significativamente os riscos."
+                },
+                {
+                    question: "Seu produto principal está atingindo maturidade no mercado. Qual estratégia adota?",
+                    options: [
+                        {
+                            text: "Diversifica a linha de produtos para atingir novos mercados.",
+                            effects: {money: -15, reputation: 15},
+                            result: "Diversificação reduz dependência de um único produto e abre novas oportunidades."
+                        },
+                        {
+                            text: "Foca em melhorias incrementais no produto existente.",
+                            effects: {money: -5, reputation: 10},
+                            result: "Melhorias incrementais mantêm o produto competitivo com investimento moderado."
+                        },
+                        {
+                            text: "Busca aquisições de empresas com produtos complementares.",
+                            effects: {money: -20, reputation: 20},
+                            result: "Aquisições aceleram diversificação, mas são complexas e caras."
+                        }
+                    ],
+                    help: "💡 DICA: Produtos maduros precisam de diversificação ou inovação disruptiva para manter crescimento."
+                },
+                {
+                    question: "Um grande cliente pede um desconto significativo em troca de um contrato de longo prazo. Você:",
+                    options: [
+                        {
+                            text: "Aceita o desconto para garantir a receita de longo prazo.",
+                            effects: {money: 10, reputation: 5},
+                            result: "Contratos de longo prazo dão estabilidade, mas margens menores reduzem flexibilidade."
+                        },
+                        {
+                            text: "Recusa o desconto, mantendo sua política de preços.",
+                            effects: {money: -5, reputation: 15},
+                            result: "Manter preços preserva margens, mas pode fazer você perder oportunidades importantes."
+                        },
+                        {
+                            text: "Oferece um desconto menor com contrapartidas adicionais.",
+                            effects: {money: 5, reputation: 20},
+                            result: "Negociação criativa com contrapartidas mantém valor e constrói relacionamento."
+                        }
+                    ],
+                    help: "💡 DICA: Descontos para grandes clientes devem ser compensados com volumes maiores ou prazos mais longos."
+                },
+                {
+                    question: "Sua empresa precisa de um novo sistema de ERP. Como decide?",
+                    options: [
+                        {
+                            text: "Implementa um sistema personalizado desenvolvido internamente.",
+                            effects: {money: -25, reputation: 10},
+                            result: "Sistemas personalizados atendem necessidades específicas, mas são caros e complexos."
+                        },
+                        {
+                            text: "Adota uma solução pronta de mercado, mesmo com algumas limitações.",
+                            effects: {money: -10, reputation: 5},
+                            result: "Soluções prontas são mais baratas e rápidas, mas podem não atender todas as necessidades."
+                        },
+                        {
+                            text: "Usa uma solução híbrida, customizando uma plataforma existente.",
+                            effects: {money: -15, reputation: 15},
+                            result: "Soluções híbridas equilibram custo e customização para atender necessidades específicas."
+                        }
+                    ],
+                    help: "💡 DICA: Sistemas de ERP são críticos para operações - o custo de uma solução inadequada supera o investimento em uma boa solução."
+                },
+                {
+                    question: "Um concorrente está copiando suas features principais. Como reage?",
+                    options: [
+                        {
+                            text: "Processa o concorrente por violação de propriedade intelectual.",
+                            effects: {money: -15, reputation: 5},
+                            result: "Batalhas legais são caras e demoradas, com resultados incertos."
+                        },
+                        {
+                            text: "Acelera inovação para manter a liderança no mercado.",
+                            effects: {money: -10, reputation: 20},
+                            result: "Inovação contínua é a melhor defesa contra concorrentes."
+                        },
+                        {
+                            text: "Foca em construir uma marca forte que transcenda features específicas.",
+                            effects: {money: -5, reputation: 25},
+                            result: "Marcas fortes criam lealdade que vai além de features específicas."
+                        }
+                    ],
+                    help: "💡 DICA: Inovação contínua e construção de marca são mais eficazes que ações legais para proteger vantagem competitiva."
+                },
+                {
+                    question: "Sua empresa recebe uma crítica negativa influente. Como responde?",
+                    options: [
+                        {
+                            text: "Responde publicamente de forma defensiva, contestando a crítica.",
+                            effects: {money: 0, reputation: -15},
+                            result: "Respostas defensivas a críticas geralmente pioram a percepção pública."
+                        },
+                        {
+                            text: "Ignora a crítica e foca no trabalho.",
+                            effects: {money: 0, reputation: -10},
+                            result: "Ignorar críticas perde oportunidades de aprendizado e melhoria."
+                        },
+                        {
+                            text: "Agradece o feedback e compromete-se publicamente a melhorar.",
+                            effects: {money: -5, reputation: 20},
+                            result: "Humildade para aceitar críticas e compromisso com melhoria constroem confiança."
+                        }
+                    ],
+                    help: "💡 DICA: Críticas são oportunidades disfarçadas - responda com gratidão e compromisso com melhoria."
+                },
+                {
+                    question: "Você precisa decidir sobre abrir o capital da empresa. O que faz?",
+                    options: [
+                        {
+                            text: "Faz um IPO para levantar capital e dar liquidez aos acionistas.",
+                            effects: {money: 30, reputation: 10},
+                            result: "IPOs trazem capital e visibilidade, mas aumentam pressão por resultados de curto prazo."
+                        },
+                        {
+                            text: "Mantém a empresa privada para preservar controle e visão de longo prazo.",
+                            effects: {money: 10, reputation: 15},
+                            result: "Manter-se privado permite foco em estratégia de longo prazo sem pressão quarterly."
+                        },
+                        {
+                            text: "Busca investidores privados para um round de financiamento.",
+                            effects: {money: 20, reputation: 5},
+                            result: "Financiamento privado traz capital com menos pressão pública que um IPO."
+                        }
+                    ],
+                    help: "💡 DICA: Empresas públicas têm acesso a mais capital mas sofrem pressão por resultados de curto prazo."
+                },
+                {
+                    question: "Sua empresa desenvolve tecnologia revolucionária. Como protege sua inovação?",
+                    options: [
+                        {
+                            text: "Registra patentes para proteger legalmente a tecnologia.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Patentes oferecem proteção legal, mas são caras e demoradas."
+                        },
+                        {
+                            text: "Mantém a tecnologia em segredo como vantagem competitiva.",
+                            effects: {money: 5, reputation: 5},
+                            result: "Segredo comercial é gratuito, mas oferece proteção limitada."
+                        },
+                        {
+                            text: "Libera a tecnologia como open-source para estabelecer padrão do setor.",
+                            effects: {money: -5, reputation: 25},
+                            result: "Open-source pode estabelecer liderança de mercado, mas dificulta monetização direta."
+                        }
+                    ],
+                    help: "💡 DICA: Proteção de IP é crucial para inovações - patentes oferecem proteção legal, mas segredo comercial pode ser eficaz para processos internos."
+                },
+                
+                // Grupo 3: Liderança e Cultura (10 perguntas)
+                {
+                    question: "Sua empresa está crescendo e a cultura começa a se diluir. Como age?",
+                    options: [
+                        {
+                            text: "Contrata um consultor especializado em cultura organizacional.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Consultores especializados trazem metodologias testadas para preservar cultura durante o crescimento."
+                        },
+                        {
+                            text: "Designa funcionários antigos como 'guardiões da cultura'.",
+                            effects: {money: 5, reputation: 20},
+                            result: "Funcionários antigos como embaixadores culturais é uma forma autêntica de preservar valores."
+                        },
+                        {
+                            text: "Documenta formalmente a cultura em um manifesto e processos.",
+                            effects: {money: 0, reputation: 10},
+                            result: "Documentar cultura ajuda na preservação, mas pode engessar evolução natural."
+                        }
+                    ],
+                    help: "💡 DICA: Cultura é o DNA da empresa - preserve-a deliberadamente durante fases de crescimento rápido."
+                },
+                {
+                    question: "Seu fundador ou CEO está tendo dificuldades para escalar sua liderança. O que fazer?",
+                    options: [
+                        {
+                            text: "Contrata um COO experiente para complementar as habilidades do CEO.",
+                            effects: {money: -15, reputation: 20},
+                            result: "Complementar habilidades de liderança com executivos experientes é crucial para escalar."
+                        },
+                        {
+                            text: "Oferece coaching executivo para desenvolver habilidades de liderança.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Desenvolvimento de liderança é investimento que traz retorno a longo prazo."
+                        },
+                        {
+                            text: "Substitui o líder por alguém com experiência em escala.",
+                            effects: {money: -5, reputation: -10},
+                            result: "Substituir fundadores pode trazer experiência, mas perde-se visão e paixão originais."
+                        }
+                    ],
+                    help: "💡 DICA: Líderes precisam evoluir com a empresa - coaching e complementação de habilidades são preferíveis à substituição."
+                },
+                {
+                    question: "Sua empresa enfrenta problemas de diversidade e inclusão. Como aborda?",
+                    options: [
+                        {
+                            text: "Estabelece metas agressivas de diversidade com accountability.",
+                            effects: {money: -5, reputation: 25},
+                            result: "Metas claras com accountability são eficazes para avançar diversidade."
+                        },
+                        {
+                            text: "Foca em meritocracia, argumentando que diversidade virá naturalmente.",
+                            effects: {money: 0, reputation: -15},
+                            result: "'Meritocracia' sem ações proativas geralmente perpetua vieses existentes."
+                        },
+                        {
+                            text: "Investe em programas de treinamento para reduzir vieses inconscientes.",
+                            effects: {money: -10, reputation: 20},
+                            result: "Treinar para reduzir vieses é importante, mas deve ser acompanhado de mudanças estruturais."
+                        }
+                    ],
+                    help: "💡 DICA: Diversidade requer ações intencionais - 'meritocracia' sem ações proativas geralmente perpetua desigualdades."
+                },
+                {
+                    question: "Funcionários reclamam de burnout. Como responde?",
+                    options: [
+                        {
+                            text: "Contrata mais pessoas para distribuir a carga de trabalho.",
+                            effects: {money: -15, reputation: 20},
+                            result: "Expandir a equipe é a solução mais direta para problemas de sobrecarga."
+                        },
+                        {
+                            text: "Implementa políticas de flexibilidade e desconexão.",
+                            effects: {money: 5, reputation: 25},
+                            result: "Flexibilidade e respeito por limites são cruciais para bem-estar sustentável."
+                        },
+                        {
+                            text: "Oferece bônus para compensar horas extras.",
+                            effects: {money: -10, reputation: -5},
+                            result: "Compensar financeiramente horas extras não resolve burnout e pode piorá-lo."
+                        }
+                    ],
+                    help: "💡 DICA: Burnout é sinal de problemas estruturais - resolva com mudanças de processo, não apenas com compensação."
+                },
+                {
+                    question: "Sua empresa precisa de uma reestruturação que exigirá demissões. Como comunica?",
+                    options: [
+                        {
+                            text: "Comunica abertamente a situação e oferece pacotes generosos de demissão.",
+                            effects: {money: -10, reputation: 15},
+                            result: "Transparência e generosidade em reestruturações preservam confiança e reputação."
+                        },
+                        {
+                            text: "Realiza demissões discretamente para minimizar impacto na moral.",
+                            effects: {money: -5, reputation: -10},
+                            result: "Demissões discretas criam cultura de medo e desconfiança."
+                        },
+                        {
+                            text: "Adia a reestruturação para evitar demissões.",
+                            effects: {money: -20, reputation: 5},
+                            result: "Adiar reestruturações necessárias pode comprometer a saúde financeira da empresa."
+                        }
+                    ],
+                    help: "💡 DICA: Reestruturações são dolorosas mas necessárias - faça com transparência, respeito e generosidade."
+                },
+                {
+                    question: "Um escândalo ético envolve um executivo de alta patente. Como age?",
+                    options: [
+                        {
+                            text: "Demite o executivo imediatamente para demonstrar tolerância zero.",
+                            effects: {money: -5, reputation: 20},
+                            result: "Ação rápida e decisiva em casos de ética preserva integridade da organização."
+                        },
+                        {
+                            text: "Aguarda resultados de uma investigação interna antes de agir.",
+                            effects: {money: 0, reputation: -10},
+                            result: "Esperar por investigações pode ser percebido como complacência com comportamentos inadequados."
+                        },
+                        {
+                            text: "Oferece ao executivo a chance de renunciar discretamente.",
+                            effects: {money: -5, reputation: -5},
+                            result: "Acordos discretos podem evitar publicidade negativa, mas comprometem a integridade ética."
+                        }
+                    ],
+                    help: "💡 DICA: Escândalos éticos exigem resposta rápida e decisiva - tolerância zero é a única política aceitável."
+                },
+                {
+                    question: "Sua empresa tem oportunidade de impactar positivamente a comunidade. Como participa?",
+                    options: [
+                        {
+                            text: "Cria um programa de responsabilidade social corporativa estruturado.",
+                            effects: {money: -10, reputation: 25},
+                            result: "Programas estruturados de RSC criam impacto sustentável e constroem reputação positiva."
+                        },
+                        {
+                            text: "Foca nos negócios, argumentando que criar empregos já é contribuição suficiente.",
+                            effects: {money: 5, reputation: -10},
+                            result: "Empresas modernas são esperadas contribuir além da geração de empregos."
+                        },
+                        {
+                            text: "Faz doações pontuais para causas locais quando solicitado.",
+                            effects: {money: -5, reputation: 10},
+                            result: "Doações pontuais são melhor que nada, mas falta o impacto de programas estruturados."
+                        }
+                    ],
+                    help: "💡 DICA: Responsabilidade social corporativa é investimento, não custo - constrói reputação e atrai talentos."
+                },
+                {
+                    question: "Como você equilibra lucro com propósito na sua empresa?",
+                    options: [
+                        {
+                            text: "Foca primariamente em lucro, argumentando que permite maior impacto futuro.",
+                            effects: {money: 15, reputation: -5},
+                            result: "Foco excessivo em lucro de curto prazo pode comprometer sustentabilidade de longo prazo."
+                        },
+                        {
+                            text: "Prioriza propósito, mesmo à custa de alguma rentabilidade.",
+                            effects: {money: -10, reputation: 20},
+                            result: "Propósito atrai talentos e clientes fiéis, criando vantagem competitiva sustentável."
+                        },
+                        {
+                            text: "Busca o equilíbrio perfeito entre lucro e propósito.",
+                            effects: {money: 5, reputation: 15},
+                            result: "Empresas mais bem-sucedidas do século XXI integratam lucro e propósito de forma inseparável."
+                        }
+                    ],
+                    help: "💡 DICA: Lucro e propósito não são opostos - empresas de maior sucesso integratam ambos em seu modelo de negócio."
+                },
+                {
+                    question: "Como promove inovação contínua na sua organização?",
+                    options: [
+                        {
+                            text: "Cria um programa estruturado de inovação com recursos dedicados.",
+                            effects: {money: -15, reputation: 20},
+                            result: "Inovação requer investimento deliberado e recursos dedicados para florescer."
+                        },
+                        {
+                            text: "Permite que inovação surja organicamente dos funcionários.",
+                            effects: {money: 0, reputation: 10},
+                            result: "Inovação orgânica é autêntica, mas pode faltar foco e recursos para implementação."
+                        },
+                        {
+                            text: "Adquire startups inovadoras para trazer novas ideias.",
+                            effects: {money: -20, reputation: 15},
+                            result: "Aquisições trazem inovação rapidamente, mas integração cultural é desafiadora."
+                        }
+                    ],
+                    help: "💡 DICA: Inovação requer cultura que tolera falhas, processos que capturam ideias e recursos para implementação."
+                },
+                {
+                    question: "Como prepara sua empresa para sucessão de liderança?",
+                    options: [
+                        {
+                            text: "Identifica e desenvolve talentos internos para posições de liderança.",
+                            effects: {money: -10, reputation: 20},
+                            result: "Desenvolvimento de liderança interna garante continuidade cultural e estratégica."
+                        },
+                        {
+                            text: "Busca candidatos externos para trazer novas perspectivas.",
+                            effects: {money: -5, reputation: 5},
+                            result: "Líderes externos trazem novas perspectivas, mas arriscam perda de cultura e conhecimento interno."
+                        },
+                        {
+                            text: "Adia a discussão de sucessão por não ser urgente.",
+                            effects: {money: 0, reputation: -10},
+                            result: "Sucessão deve ser planejada com anos de antecedência, não quando se torna urgente."
+                        }
+                    ],
+                    help: "💡 DICA: Sucessão de liderança é um processo, não um evento - comece o planejamento anos antes da transição."
+                }
+            ];
+
+            // Fases do jogo
+            const missions = [
+                {
+                    title: "O INÍCIO: A PROVA DE FOGO",
+                    intro: "Você acabou de assumir a liderança. As primeiras decisões são cruciais para estabelecer sua reputação e direção. Cada escolha terá impacto direto no futuro da organização."
+                },
+                {
+                    title: "CRESCIMENTO E EXPANSÃO",
+                    intro: "Sua empresa está crescendo! Agora você enfrenta desafios de escala, expansão e consolidação no mercado. Decisões estratégicas definirão seu futuro."
+                },
+                {
+                    title: "LIDERANÇA E CULTURA",
+                    intro: "Com uma empresa estabelecida, seu foco agora é construir uma cultura sólida, desenvolver lideranças e garantir sustentabilidade a longo prazo."
+                }
+            ];
+
+            // Inicializar o jogo
+            startButton.addEventListener('click', startGame);
+            exitButton.addEventListener('click', exitGame);
+            continueButton.addEventListener('click', nextQuestion);
+            restartButton.addEventListener('click', restartGame);
+            helpButton.addEventListener('click', showHelp);
+            
+            function startGame() {
+                // Reiniciar o estado do jogo
+                gameState = {
+                    currentMission: 0,
+                    currentQuestion: 0,
+                    money: 0,
+                    reputation: 0,
+                    timePerGame: 600,
+                    timeLeft: 600,
+                    helpUsed: false
+                };
+                
+                // Mostrar a seção de status e esconder a introdução
+                introSection.classList.remove('active');
+                statusSection.classList.add('active');
+                
+                // Atualizar a UI com os valores iniciais
+                updateStatusUI();
+                
+                // Iniciar o timer
+                startTimer();
+                
+                // Iniciar a primeira missão
+                startMission();
+            }
+            
+            function exitGame() {
+                // Esconder todas as seções e mostrar mensagem de agradecimento
+                introSection.classList.add('active');
+                statusSection.classList.remove('active');
+                missionSection.classList.remove('active');
+                resultSection.classList.remove('active');
+                finalSection.classList.remove('active');
+                
+                // Mostrar mensagem de agradecimento
+                const introHTML = `
+                    <div class="rpg-intro">
+                        <h2>O CURSO DE ADMINISTRAÇÃO AGRADECE</h2>
+                        <p>Obrigado por jogar o RPG da Administração!</p>
+                        <p>Desenvolvido por: Miguel Neto</p>
+                        <p>Esperamos que tenha aprendido sobre os desafios da gestão empresarial.</p>
+                    </div>
+                    <div class="options-container">
+                        <button id="start-button" class="btn btn-start">🎮 JOGAR NOVAMENTE</button>
+                    </div>
+                `;
+                
+                introSection.innerHTML = introHTML;
+                
+                // Reatribuir o event listener ao novo botão
+                document.getElementById('start-button').addEventListener('click', startGame);
+            }
+            
+            function startMission() {
+                if (gameState.currentMission >= missions.length) {
+                    endGame(true);
+                    return;
+                }
+                
+                const mission = missions[gameState.currentMission];
+                missionTitle.textContent = mission.title;
+                missionIntro.textContent = mission.intro;
+                
+                // Mostrar a seção da missão
+                missionSection.classList.add('active');
+                statusSection.classList.add('active');
+                resultSection.classList.remove('active');
+                
+                // Reiniciar o índice da pergunta para a nova missão
+                gameState.currentQuestion = 0;
+                gameState.helpUsed = false;
+                
+                // Mostrar a primeira pergunta
+                showQuestion();
+            }
+            
+            function showQuestion() {
+                if (gameState.currentQuestion >= 3) { // 3 perguntas por missão
+                    finishMission();
+                    return;
+                }
+                
+                // Selecionar uma pergunta aleatória
+                const randomIndex = Math.floor(Math.random() * allQuestions.length);
+                const question = allQuestions[randomIndex];
+                
+                questionText.textContent = question.question;
+                progressDisplay.textContent = `MISSÃO ${gameState.currentMission + 1}: ${gameState.currentQuestion + 1}/3 PERGUNTAS`;
+                
+                // Limpar opções anteriores
+                optionsContainer.innerHTML = '';
+                
+                // Adicionar as novas opções
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option.text;
+                    button.addEventListener('click', () => selectOption(option, question));
+                    optionsContainer.appendChild(button);
+                });
+                
+                // Atualizar o botão de ajuda
+                helpButton.style.display = 'block';
+                gameState.helpUsed = false;
+            }
+            
+            function selectOption(option, question) {
+                // Aplicar os efeitos da opção selecionada
+                gameState.money += option.effects.money;
+                gameState.reputation += option.effects.reputation;
+                
+                // Garantir que os valores não ultrapassem os limites
+                gameState.money = Math.max(0, Math.min(100, gameState.money));
+                gameState.reputation = Math.max(0, Math.min(100, gameState.reputation));
+                
+                // Atualizar a UI
+                updateStatusUI();
+                
+                // Mostrar o resultado
+                missionSection.classList.remove('active');
+                resultSection.classList.add('active');
+                
+                resultText.textContent = option.result;
+                
+                // Avançar para a próxima pergunta
+                gameState.currentQuestion++;
+                
+                // Verificar se o jogo acabou devido a status zero
+                if (gameState.money <= 0 || gameState.reputation <= 0) {
+                    endGame(false);
+                }
+            }
+            
+            function showHelp() {
+                if (gameState.helpUsed) return;
+                
+                // Selecionar uma pergunta aleatória para obter a dica
+                const randomIndex = Math.floor(Math.random() * allQuestions.length);
+                const question = allQuestions[randomIndex];
+                
+                // Mostrar balão de ajuda com a dica
+                helpBubble.textContent = question.help;
+                helpBubble.style.display = 'block';
+                
+                // Esconder o balão após 5 segundos
+                setTimeout(() => {
+                    helpBubble.style.display = 'none';
+                }, 5000);
+                
+                gameState.helpUsed = true;
+            }
+            
+            function nextQuestion() {
+                resultSection.classList.remove('active');
+                
+                if (gameState.currentQuestion >= 3) {
+                    finishMission();
+                } else {
+                    missionSection.classList.add('active');
+                    showQuestion();
+                }
+            }
+            
+            function finishMission() {
+                gameState.currentMission++;
+                
+                if (gameState.currentMission >= missions.length) {
+                    endGame(true);
+                } else {
+                    resultSection.classList.add('active');
+                    resultText.textContent = `PARABÉNS! VOCÊ COMPLETOU A MISSÃO ${gameState.currentMission} COM SUCESSO. PREPARE-SE PARA O PRÓXIMO DESAFIO.`;
+                    continueButton.textContent = "CONTINUAR PARA A PRÓXIMA MISSÃO";
+                }
+            }
+            
+            function startTimer() {
+                if (gameState.timer) {
+                    clearInterval(gameState.timer);
+                }
+                
+                gameState.timer = setInterval(() => {
+                    gameState.timeLeft--;
+                    updateTimerDisplay();
+                    
+                    if (gameState.timeLeft <= 0) {
+                        clearInterval(gameState.timer);
+                        endGame(false);
+                    }
+                }, 1000);
+            }
+            
+            function updateTimerDisplay() {
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                timerDisplay.textContent = `⏰ TEMPO: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                timerBar.style.width = `${(gameState.timeLeft / gameState.timePerGame) * 100}%`;
+                
+                // Mudar cor quando o tempo estiver acabando
+                if (gameState.timeLeft < 60) {
+                    timerBar.style.backgroundColor = '#ff0000';
+                } else if (gameState.timeLeft < 120) {
+                    timerBar.style.backgroundColor = '#ff5151';
+                } else {
+                    timerBar.style.backgroundColor = '#ff7373';
+                }
+            }
+            
+            function updateStatusUI() {
+                moneyBar.style.width = `${gameState.money}%`;
+                reputationBar.style.width = `${gameState.reputation}%`;
+                moneyValue.textContent = `${gameState.money}%`;
+                reputationValue.textContent = `${gameState.reputation}%`;
+            }
+            
+            function endGame(victory) {
+                clearInterval(gameState.timer);
+                
+                // Esconder todas as seções exceto a final
+                statusSection.classList.remove('active');
+                missionSection.classList.remove('active');
+                resultSection.classList.remove('active');
+                finalSection.classList.add('active');
+                
+                // Atualizar a seção final
+                finalMoneyBar.style.width = `${gameState.money}%`;
+                finalReputationBar.style.width = `${gameState.reputation}%`;
+                finalMoneyValue.textContent = `${gameState.money}%`;
+                finalReputationValue.textContent = `${gameState.reputation}%`;
+                
+                if (victory) {
+                    finalTitle.textContent = "VITÓRIA! VOCÊ É UM(A) MAGNATA DA GESTÃO!";
+                    finalTitle.className = "positive";
+                    finalText.textContent = "PARABÉNS! VOCÊ SUPEROU TODOS OS DESAFIOS E PROVOU SER UM LÍDER EXCEPCIONAL. SUA EMPRESA PROSPEROU SOB SUA DIREÇÃO E SEU LEGADO ESTÁ GARANTIDO.";
+                } else {
+                    finalTitle.textContent = "FALÊNCIA! FIM DE JOGO.";
+                    finalTitle.className = "negative";
+                    
+                    if (gameState.money <= 0) {
+                        finalText.textContent = "SUA EMPRESA FALIU! AS MÁS DECISÕES FINANCEIRAS ESGOTARAM SEUS RECURSOS. LEMBRE-SE: O EQUILÍBRIO ENTRE RISCO E CAUTELA É ESSENCIAL PARA A SUSTENTABILIDADE FINANCEIRA.";
+                    } else if (gameState.reputation <= 0) {
+                        finalText.textContent = "SUA REPUTAÇÃO FOI DESTRUÍDA! AS ESCOLHAS QUE PREJUDICARAM SUA IMAGEM ACABARAM COM A CONFIANÇA DE CLIENTES E PARCEIROS. NA ADMINISTRAÇÃO, A REPUTAÇÃO É UM ATIVO TÃO VALIOSO QUANTO O CAPITAL FINANCEIRO.";
+                    } else {
+                        finalText.textContent = "O TEMPO ACABOU! NA ADMINISTRAÇÃO, A CAPACIDADE DE TOMAR DECISÕES RÁPIDAS E EFICAZES É TÃO IMPORTANTE QUANTO A QUALIDADE DESSAS DECISÕES.";
+                    }
+                }
+            }
+            
+            function restartGame() {
+                finalSection.classList.remove('active');
+                introSection.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
